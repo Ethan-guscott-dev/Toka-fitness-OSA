@@ -87,6 +87,11 @@ joinForm.addEventListener('submit', (e) => {
 
 // Login signup page
 
+// Redirect to index.html 1.5 seconds after a successful login
+setTimeout(() => {
+  window.location.href = "index.html";
+}, 1500);
+
 const authCard = document.getElementById("authCard");
 const loginTab = document.getElementById("loginTab");
 const signupTab = document.getElementById("signupTab");
