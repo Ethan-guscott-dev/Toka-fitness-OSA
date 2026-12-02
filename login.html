@@ -8,7 +8,6 @@
 </head>
 <body>
   <div class="auth-card" id="authCard">
-    <!-- Link back to main page -->
     <a href="index.html" class="back-link">&larr; Back to ToKa Fitness</a>
 
     <div class="tabs">
@@ -19,7 +18,7 @@
     <!-- Log In Form -->
     <form id="loginForm" class="auth-form">
       <h2>Welcome Back</h2>
-      <p class="subtitle">Demo: <code>user@example.com</code> / <code>password123</code></p>
+      <p class="subtitle">Log in to your ToKa Fitness account</p>
 
       <div class="input-group">
         <label for="loginEmail">Email</label>
@@ -35,13 +34,22 @@
       <div id="successBox" class="message success hidden"></div>
 
       <button type="submit" class="submit-btn" id="loginBtn">Log In</button>
-      <button type="button" class="reset-btn hidden" id="resetBtn">Reset Demo Attempts</button>
     </form>
 
-    <!-- Sign Up Form -->
+    <!-- Sign Up Form (Step 1: Details) -->
     <form id="signupForm" class="auth-form hidden">
       <h2 id="signupHeading">Create Account</h2>
-      <p class="subtitle">Sign up to test your own password</p>
+      <p class="subtitle">Enter your details to get a verification code</p>
+
+      <div class="input-group">
+        <label for="signupName">Full Name</label>
+        <input type="text" id="signupName" placeholder="John Doe" required />
+      </div>
+
+      <div class="input-group">
+        <label for="signupDob">Date of Birth</label>
+        <input type="date" id="signupDob" required />
+      </div>
 
       <div class="input-group">
         <label for="signupEmail">Email</label>
@@ -49,24 +57,41 @@
       </div>
 
       <div class="input-group">
-        <label for="signupPassword">Password</label>
-        <input type="password" id="signupPassword" placeholder="Create a password" required />
+        <label for="signupPassword">Password (min 8 characters)</label>
+        <input type="password" id="signupPassword" placeholder="Create a password" minlength="8" required />
       </div>
       
       <div class="input-group">
-        <label for="signupPassword">Confirm Password</label>
-        <input type="password" id="signupPassword" placeholder="Create a password" required />
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Re-enter your password" minlength="8" required />
       </div>
 
+      <div id="signupError" class="message error hidden"></div>
       <div id="signupMsg" class="message success hidden"></div>
 
-      <button type="submit" class="submit-btn">Sign Up</button>
+      <button type="submit" class="submit-btn" id="signupSubmitBtn">Send Verification Code</button>
+    </form>
+
+    <!-- Sign Up Form (Step 2: Email Code Verification) -->
+    <form id="verifyForm" class="auth-form hidden">
+      <h2>Verify Email</h2>
+      <p class="subtitle" id="verifySubtitle">Enter the 6-digit code sent to your email</p>
+
+      <div class="input-group">
+        <label for="verificationCode">Verification Code</label>
+        <input type="text" id="verificationCode" placeholder="123456" maxlength="6" required />
+      </div>
+
+      <div id="verifyError" class="message error hidden"></div>
+      <div id="verifySuccess" class="message success hidden"></div>
+
+      <button type="submit" class="submit-btn" id="verifySubmitBtn">Verify &amp; Complete Sign Up</button>
+      <button type="button" class="reset-btn" id="backToSignupBtn">Edit Details</button>
     </form>
   </div>
 
   <script src="script.js"></script>
   <script>
-    // Automatically open Sign Up tab if a user clicked a plan on index.html
     const params = new URLSearchParams(window.location.search);
     const selectedPlan = params.get("plan");
     if (selectedPlan) {
