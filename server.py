@@ -166,6 +166,7 @@ def signup():
             'INSERT INTO users (first_name, email, password_hash, birth_date) VALUES (?, ?, ?, ?)',
             (full_name, email, password_hash, birth_date)
         )
+        user_id = cursor.lastrowid
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
@@ -175,7 +176,12 @@ def signup():
         return jsonify({'error': f'Database error: {str(e)}'}), 500
 
     conn.close()
-    return jsonify({'message': 'Account created and saved! Switching to Log In...'}), 201
+    token = create_token({'user_id': user_id, 'first_name': full_name, 'role': 'customer'})
+    return jsonify({
+        'message': f'Welcome to ToKa Fitness, {full_name}! Redirecting...',
+        'token': token,
+        'user': {'name': full_name, 'role': 'customer'}
+    }), 201
 
 @app.route('/api/login', methods=['POST', 'OPTIONS'])
 def login():
