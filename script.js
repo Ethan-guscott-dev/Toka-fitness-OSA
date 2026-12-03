@@ -1,4 +1,27 @@
-// ================= 1. Homepage Logic (index.html) =================
+const API_BASE = "http://127.0.0.1:3000";
+
+// ================= 1. Auth State & Log Out (Runs on all pages) =================
+const headerAuthBtn = document.getElementById("headerAuthBtn");
+const savedUser = JSON.parse(localStorage.getItem("toka_user") || "null");
+const savedToken = localStorage.getItem("toka_token");
+
+if (headerAuthBtn) {
+    if (savedUser && savedToken) {
+        headerAuthBtn.textContent = `Log Out (${savedUser.name})`;
+        headerAuthBtn.href = "#";
+        headerAuthBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            localStorage.removeItem("toka_token");
+            localStorage.removeItem("toka_user");
+            window.location.href = "login.html";
+        });
+    } else {
+        headerAuthBtn.textContent = "Log In";
+        headerAuthBtn.href = "login.html";
+    }
+}
+
+// ================= 2. Homepage Logic (index.html) =================
 const menu = document.querySelector('#menu-icon');
 const navbar = document.querySelector('.navbar');
 
@@ -93,13 +116,12 @@ if (modal && joinForm) {
 }
 
 
-// ================= 2. Login & Verified Sign Up Logic (login.html) =================
+// ================= 3. Login & Sign Up Logic (login.html) =================
 const authCard = document.getElementById("authCard");
 const loginTab = document.getElementById("loginTab");
 const signupTab = document.getElementById("signupTab");
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
-const verifyForm = document.getElementById("verifyForm");
 
 if (authCard && loginTab && signupTab && loginForm && signupForm) {
     const loginEmail = document.getElementById("loginEmail");
@@ -118,13 +140,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
     const signupMsg = document.getElementById("signupMsg");
     const signupSubmitBtn = document.getElementById("signupSubmitBtn");
 
-    const verificationCode = document.getElementById("verificationCode");
-    const verifySubtitle = document.getElementById("verifySubtitle");
-    const verifyError = document.getElementById("verifyError");
-    const verifySuccess = document.getElementById("verifySuccess");
-    const backToSignupBtn = document.getElementById("backToSignupBtn");
-
-    let pendingEmail = "";
     let wrongAttempts = 0;
 
     const errorMessages = [
@@ -139,13 +154,25 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         authCard.classList.add("shake");
     }
 
+    // Clear error message automatically as soon as the user types again (no reload needed)
+    loginPassword.addEventListener("input", () => {
+        if (wrongAttempts < 3) {
+            errorBox.classList.add("hidden");
+        }
+    });
+
+    loginEmail.addEventListener("input", () => {
+        if (wrongAttempts < 3) {
+            errorBox.classList.add("hidden");
+        }
+    });
+
     // Tab switching
     loginTab.addEventListener("click", () => {
         loginTab.classList.add("active");
         signupTab.classList.remove("active");
         loginForm.classList.remove("hidden");
         signupForm.classList.add("hidden");
-        if (verifyForm) verifyForm.classList.add("hidden");
         if (signupMsg) signupMsg.classList.add("hidden");
         if (signupError) signupError.classList.add("hidden");
     });
@@ -155,12 +182,11 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         loginTab.classList.remove("active");
         signupForm.classList.remove("hidden");
         loginForm.classList.add("hidden");
-        if (verifyForm) verifyForm.classList.add("hidden");
         errorBox.classList.add("hidden");
         successBox.classList.add("hidden");
     });
 
-    // Step 1: Sign Up & Send Verification Code via Python server.py
+    // Sign Up -> Saves to SQLite and redirects directly to index.html
     signupForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         signupError.classList.add("hidden");
@@ -169,15 +195,17 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         if (signupPassword.value !== confirmPassword.value) {
             signupError.textContent = "Passwords do not match!";
             signupError.classList.remove("hidden");
+            confirmPassword.value = "";
+            confirmPassword.focus();
             triggerShake();
             return;
         }
 
         signupSubmitBtn.disabled = true;
-        signupSubmitBtn.textContent = "Sending Code...";
+        signupSubmitBtn.textContent = "Creating Account...";
 
         try {
-            const response = await fetch("/api/signup", {
+            const response = await fetch(`${API_BASE}/api/signup`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -196,77 +224,35 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
                 signupError.classList.remove("hidden");
                 triggerShake();
             } else {
-                pendingEmail = signupEmail.value.trim().toLowerCase();
-                verifySubtitle.textContent = data.message;
-                signupForm.classList.add("hidden");
-                verifyForm.classList.remove("hidden");
+                localStorage.setItem("toka_token", data.token);
+                localStorage.setItem("toka_user", JSON.stringify(data.user));
+                signupMsg.textContent = data.message;
+                signupMsg.classList.remove("hidden");
+
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1000);
             }
         } catch (err) {
-            signupError.textContent = "Cannot connect to server. Open http://127.0.0.1:3000/login.html";
+            signupError.textContent = "Server is not running! Run 'python server.py' in VS Code terminal.";
             signupError.classList.remove("hidden");
         } finally {
             signupSubmitBtn.disabled = false;
-            signupSubmitBtn.textContent = "Send Verification Code";
+            signupSubmitBtn.textContent = "Sign Up";
         }
     });
 
-    // Step 2: Verify 6-digit Code & Save to SQLite Database
-    if (verifyForm) {
-        verifyForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            verifyError.classList.add("hidden");
-            verifySuccess.classList.add("hidden");
-
-            try {
-                const response = await fetch("/api/verify-signup", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        email: pendingEmail,
-                        code: verificationCode.value.trim()
-                    })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    verifyError.textContent = data.error || "Invalid code.";
-                    verifyError.classList.remove("hidden");
-                    triggerShake();
-                } else {
-                    verifySuccess.textContent = data.message;
-                    verifySuccess.classList.remove("hidden");
-                    signupForm.reset();
-                    verifyForm.reset();
-
-                    setTimeout(() => {
-                        verifySuccess.classList.add("hidden");
-                        loginTab.click();
-                        loginEmail.value = pendingEmail;
-                    }, 1500);
-                }
-            } catch (err) {
-                verifyError.textContent = "Server connection error.";
-                verifyError.classList.remove("hidden");
-            }
-        });
-
-        backToSignupBtn.addEventListener("click", () => {
-            verifyForm.classList.add("hidden");
-            signupForm.classList.remove("hidden");
-        });
-    }
-
-    // Log In against SQLite Database via Python server.py
+    // Log In -> Allows immediate retry without reloading
     loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (wrongAttempts >= 3) return;
 
         errorBox.classList.add("hidden");
         successBox.classList.add("hidden");
+        loginBtn.disabled = true;
 
         try {
-            const response = await fetch("/api/login", {
+            const response = await fetch(`${API_BASE}/api/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -286,11 +272,11 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
 
                 setTimeout(() => {
                     window.location.href = "index.html";
-                }, 1500);
+                }, 1000);
                 return;
             }
 
-            // Wrong password or unknown account
+            // Wrong password: keep fields enabled, clear password, and focus so user can retype right away
             const message = errorMessages[wrongAttempts] || data.error;
             wrongAttempts++;
 
@@ -298,19 +284,24 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
             errorBox.classList.remove("hidden");
             triggerShake();
 
-            if (wrongAttempts === 3 && resetBtn) {
+            if (wrongAttempts < 3) {
+                loginBtn.disabled = false;
+                loginPassword.value = "";
+                loginPassword.focus();
+            } else {
                 loginEmail.disabled = true;
                 loginPassword.disabled = true;
                 loginBtn.disabled = true;
-                resetBtn.classList.remove("hidden");
+                if (resetBtn) resetBtn.classList.remove("hidden");
             }
         } catch (err) {
-            errorBox.textContent = "Cannot connect to server. Open http://127.0.0.1:3000/login.html";
+            loginBtn.disabled = false;
+            errorBox.textContent = "Server is not running! Run 'python server.py' in VS Code terminal.";
             errorBox.classList.remove("hidden");
         }
     });
 
-    // Reset lockout for testing
+    // Reset lockout without needing a page reload
     if (resetBtn) {
         resetBtn.addEventListener("click", () => {
             wrongAttempts = 0;
@@ -318,6 +309,7 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
             loginPassword.disabled = false;
             loginBtn.disabled = false;
             loginPassword.value = "";
+            loginPassword.focus();
             errorBox.classList.add("hidden");
             successBox.classList.add("hidden");
             resetBtn.classList.add("hidden");
