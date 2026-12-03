@@ -6,9 +6,6 @@ import hmac
 import base64
 import json
 import time
-import random
-import smtplib
-from email.message import EmailMessage
 from datetime import datetime
 
 app = Flask(__name__, static_folder='.', static_url_path='')
@@ -17,13 +14,12 @@ SECRET = 'toka_fitness_secret_key_2026'
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'toka_fitness.db')
 
-# Optional: Add your Gmail & App Password to send real emails.
-# Leave blank to print the 6-digit verification code in your VS Code terminal instead.
-SMTP_EMAIL = ''
-SMTP_APP_PASSWORD = ''
-
-# Temporarily holds pending signups until the 6-digit code is verified
-pending_signups = {}
+@app.after_request
+def add_cors_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    return response
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -134,34 +130,17 @@ def verify_token(token):
     except Exception:
         return None
 
-def send_verification_email(recipient_email, full_name, code):
-    # Always log to terminal so you can test immediately even without SMTP configured
-    print(f"\n==========================================")
-    print(f"VERIFICATION CODE FOR {recipient_email}: {code}")
-    print(f"==========================================\n")
-
-    if SMTP_EMAIL and SMTP_APP_PASSWORD:
-        msg = EmailMessage()
-        msg['Subject'] = 'ToKa Fitness - Your Verification Code'
-        msg['From'] = SMTP_EMAIL
-        msg['To'] = recipient_email
-        msg.set_content(f"Hi {full_name},\n\nYour ToKa Fitness verification code is: {code}\n\nThis code expires in 10 minutes.")
-
-        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
-            smtp.login(SMTP_EMAIL, SMTP_APP_PASSWORD)
-            smtp.send_message(msg)
-        return True
-    return False
-
 # --- API ROUTES ---
 
 @app.route('/bmi')
 def bmi_page():
     return send_from_directory('.', 'bmi.html')
 
-# Step 1: Validate signup details, check password match, and send 6-digit code
-@app.route('/api/signup', methods=['POST'])
+@app.route('/api/signup', methods=['POST', 'OPTIONS'])
 def signup():
+    if request.method == 'OPTIONS':
+        return '', 204
+
     data = request.get_json() or {}
     full_name = (data.get('firstName') or data.get('name') or '').strip()
     email = data.get('email', '').strip().lower()
@@ -178,73 +157,31 @@ def signup():
     if len(password) < 8:
         return jsonify({'error': 'Password must be at least 8 characters.'}), 400
 
-    # Check if email is already registered in SQLite
+    password_hash = hash_password(password)
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute('SELECT user_id FROM users WHERE email = ?', (email,))
-    existing = cursor.fetchone()
-    conn.close()
 
-    if existing:
-        return jsonify({'error': 'This email is already registered. Try logging in.'}), 409
-
-    code = f"{random.randint(100000, 999999)}"
-    pending_signups[email] = {
-        'full_name': full_name,
-        'email': email,
-        'password_hash': hash_password(password),
-        'birth_date': birth_date,
-        'code': code,
-        'expires_at': time.time() + 600  # 10 minutes
-    }
-
-    try:
-        email_sent = send_verification_email(email, full_name, code)
-    except Exception as e:
-        return jsonify({'error': f'Failed to send email: {str(e)}'}), 500
-
-    msg = f'Verification code sent to {email}!' if email_sent else f'Code sent! (Check VS Code terminal for demo code: {code})'
-    return jsonify({'message': msg}), 200
-
-# Step 2: Check code and insert verified user into SQLite database
-@app.route('/api/verify-signup', methods=['POST'])
-def verify_signup():
-    data = request.get_json() or {}
-    email = data.get('email', '').strip().lower()
-    code = data.get('code', '').strip()
-
-    record = pending_signups.get(email)
-    if not record:
-        return jsonify({'error': 'No pending registration found. Please fill out the form again.'}), 400
-
-    if time.time() > record['expires_at']:
-        del pending_signups[email]
-        return jsonify({'error': 'Verification code expired. Please sign up again.'}), 400
-
-    if record['code'] != code:
-        return jsonify({'error': 'Incorrect verification code. Please try again.'}), 400
-
-    conn = get_db()
-    cursor = conn.cursor()
     try:
         cursor.execute(
             'INSERT INTO users (first_name, email, password_hash, birth_date) VALUES (?, ?, ?, ?)',
-            (record['full_name'], record['email'], record['password_hash'], record['birth_date'])
+            (full_name, email, password_hash, birth_date)
         )
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
-        return jsonify({'error': 'This email is already registered.'}), 409
-    except Exception:
+        return jsonify({'error': 'This email is already registered. Try logging in.'}), 409
+    except Exception as e:
         conn.close()
-        return jsonify({'error': 'Database error while saving user.'}), 500
+        return jsonify({'error': f'Database error: {str(e)}'}), 500
 
     conn.close()
-    del pending_signups[email]
-    return jsonify({'message': 'Account verified and saved! Please log in.'}), 201
+    return jsonify({'message': 'Account created and saved! Switching to Log In...'}), 201
 
-@app.route('/api/login', methods=['POST'])
+@app.route('/api/login', methods=['POST', 'OPTIONS'])
 def login():
+    if request.method == 'OPTIONS':
+        return '', 204
+
     data = request.get_json() or {}
     email = data.get('email', '').strip().lower()
     password = data.get('password', '')
