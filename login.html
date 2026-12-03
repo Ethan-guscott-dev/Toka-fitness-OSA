@@ -34,12 +34,13 @@
       <div id="successBox" class="message success hidden"></div>
 
       <button type="submit" class="submit-btn" id="loginBtn">Log In</button>
+      <button type="button" class="reset-btn hidden" id="resetBtn">Reset Attempts</button>
     </form>
 
-    <!-- Sign Up Form (Step 1: Details) -->
+    <!-- Sign Up Form -->
     <form id="signupForm" class="auth-form hidden">
       <h2 id="signupHeading">Create Account</h2>
-      <p class="subtitle">Enter your details to get a verification code</p>
+      <p class="subtitle">Fill in your details to join ToKa Fitness</p>
 
       <div class="input-group">
         <label for="signupName">Full Name</label>
@@ -69,24 +70,7 @@
       <div id="signupError" class="message error hidden"></div>
       <div id="signupMsg" class="message success hidden"></div>
 
-      <button type="submit" class="submit-btn" id="signupSubmitBtn">Send Verification Code</button>
-    </form>
-
-    <!-- Sign Up Form (Step 2: Email Code Verification) -->
-    <form id="verifyForm" class="auth-form hidden">
-      <h2>Verify Email</h2>
-      <p class="subtitle" id="verifySubtitle">Enter the 6-digit code sent to your email</p>
-
-      <div class="input-group">
-        <label for="verificationCode">Verification Code</label>
-        <input type="text" id="verificationCode" placeholder="123456" maxlength="6" required />
-      </div>
-
-      <div id="verifyError" class="message error hidden"></div>
-      <div id="verifySuccess" class="message success hidden"></div>
-
-      <button type="submit" class="submit-btn" id="verifySubmitBtn">Verify &amp; Complete Sign Up</button>
-      <button type="button" class="reset-btn" id="backToSignupBtn">Edit Details</button>
+      <button type="submit" class="submit-btn" id="signupSubmitBtn">Sign Up</button>
     </form>
   </div>
 
