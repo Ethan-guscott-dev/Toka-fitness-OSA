@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physical Fitness | ToKa Fitness</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <a href="index.html" class="logo">ToKa <span>Fitness</span></a>
+
+        <div class="bx bx-menu" id="menu-icon"></div>
+
+        <ul class="navbar">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#services" class="active">Services</a></li>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#plans">Pricing</a></li>
+            <li><a href="index.html#review">Review</a></li>
+        </ul>
+
+        <div class="top-btn" id="authActionArea">
+            <a href="login.html" class="nav-btn" id="headerAuthBtn">Log In</a>
+        </div>
+    </header>
+
+    <!-- Physical Fitness Service & BMI Section -->
+    <section class="service-detail-section">
+        <div class="service-detail-header">
+            <a href="index.html#services" class="back-link"><i class='bx bx-left-arrow-alt'></i> Back to All Services</a>
+            <h2 class="heading">Physical <span>Fitness</span></h2>
+            <p class="bmi-subtitle">
+                Build all-around endurance, functional strength, and daily stamina. Calculate your BMI and select your goal below to unlock your structured 4-day training plan.
+            </p>
+        </div>
+
+        <!-- Step 1 & 2: BMI Calculator + Goal Toggle -->
+        <div class="bmi-container">
+            <div class="bmi-card">
+                <h3>1. Calculate Your BMI</h3>
+                <form id="serviceBmiForm">
+                    <div class="bmi-input-row">
+                        <div class="bmi-input-group">
+                            <label for="bmiHeight">Height (cm)</label>
+                            <input type="number" id="bmiHeight" placeholder="e.g. 175" min="50" max="260" step="0.1" required>
+                        </div>
+                        <div class="bmi-input-group">
+                            <label for="bmiWeight">Weight (kg)</label>
+                            <input type="number" id="bmiWeight" placeholder="e.g. 72" min="20" max="350" step="0.1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn bmi-calc-btn">Calculate BMI</button>
+                </form>
+
+                <div id="bmiResultBox" class="bmi-result hidden">
+                    <div class="bmi-score-row">
+                        <span class="bmi-label">Your BMI:</span>
+                        <span id="bmiValue" class="bmi-value">--</span>
+                        <span id="bmiCategory" class="bmi-badge">--</span>
+                    </div>
+                    <p id="bmiAdvice" class="bmi-advice"></p>
+                </div>
+            </div>
+
+            <div class="bmi-card">
+                <h3>2. Select Your Weight Goal</h3>
+                <p class="step-desc">Choose whether you want to lose or gain weight to tailor your conditioning intensity, rest intervals, and weekly plan:</p>
+
+                <div class="goal-buttons">
+                    <button type="button" class="goal-btn" data-goal="Lose Weight">
+                        <i class='bx bx-trending-down'></i> Lose Weight
+                    </button>
+                    <button type="button" class="goal-btn" data-goal="Gain Weight">
+                        <i class='bx bx-trending-up'></i> Gain Weight
+                    </button>
+                </div>
+
+                <div id="planReadyBanner" class="plan-ready-banner hidden">
+                    <p><i class='bx bx-check-circle'></i> Showing your customized <strong id="activeGoalText"></strong> Physical Fitness plan below.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Dynamic Training Plan Output -->
+        <div id="trainingPlanWrapper" class="training-plan-wrapper hidden">
+            <div class="plan-overview-box">
+                <h3 id="planTitle">4-Day Physical Fitness Training Plan</h3>
+                <p id="planStrategyText"></p>
+                <div class="plan-metrics" id="planMetrics"></div>
+            </div>
+
+            <div class="workout-days-grid" id="workoutDaysGrid">
+                <!-- Populated automatically by script.js -->
+            </div>
+
+            <div class="plan-cta-box">
+                <h4>Ready to start this program with our coaches?</h4>
+                <a href="login.html" id="startServicePlanBtn" class="btn">Lock In This Plan</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="social">
+            <a href="#"><i class='bx bxl-facebook'></i></a>
+            <a href="#"><i class='bx bxl-instagram'></i></a>
+            <a href="#"><i class='bx bxl-linkedin'></i></a>
+        </div>
+
+        <p class="copyright">
+            &copy; ToKa Fitness 2026 - All Rights Reserved
+        </p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
