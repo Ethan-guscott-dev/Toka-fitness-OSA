@@ -316,3 +316,39 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         });
     }
 }
+
+// ================= 4. BMI Calculator & Service Matcher (index.html) =================
+const bmiMarker = document.getElementById("bmiMarker");
+const bmiMarkerLabel = document.getElementById("bmiMarkerLabel");
+
+function updateBmiGraph(bmiNum) {
+    if (!bmiMarker || !bmiMarkerLabel) return;
+
+    // Map BMI from a 12–40 range onto 0%–100% of the bar
+    const minBmi = 12;
+    const maxBmi = 40;
+    const clamped = Math.min(Math.max(bmiNum, minBmi), maxBmi);
+    const percent = ((clamped - minBmi) / (maxBmi - minBmi)) * 100;
+
+    bmiMarker.style.left = `${percent}%`;
+    bmiMarkerLabel.textContent = bmiNum.toFixed(1);
+
+    // Color-code the category badge to match the graph segment
+    if (bmiNum < 18.5) {
+        bmiCategory.style.color = "#38bdf8";
+        bmiCategory.style.borderColor = "#38bdf8";
+        bmiCategory.style.background = "rgba(56, 189, 248, 0.15)";
+    } else if (bmiNum < 25) {
+        bmiCategory.style.color = "#45ffca";
+        bmiCategory.style.borderColor = "#45ffca";
+        bmiCategory.style.background = "rgba(69, 255, 202, 0.15)";
+    } else if (bmiNum < 30) {
+        bmiCategory.style.color = "#facc15";
+        bmiCategory.style.borderColor = "#facc15";
+        bmiCategory.style.background = "rgba(250, 204, 21, 0.15)";
+    } else {
+        bmiCategory.style.color = "#f87171";
+        bmiCategory.style.borderColor = "#f87171";
+        bmiCategory.style.background = "rgba(248, 113, 113, 0.15)";
+    }
+}
