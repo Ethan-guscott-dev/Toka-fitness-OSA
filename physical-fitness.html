@@ -62,9 +62,30 @@
                         <span id="bmiValue" class="bmi-value">--</span>
                         <span id="bmiCategory" class="bmi-badge">--</span>
                     </div>
+
+                    <!-- Visual BMI Range Graph -->
+                    <div class="bmi-graph-container">
+                        <div class="bmi-bar-wrapper">
+                            <div id="bmiMarker" class="bmi-marker" style="left: 0%;">
+                                <span id="bmiMarkerLabel">0</span>
+                            </div>
+                            <div class="bmi-bar">
+                                <div class="bmi-segment seg-under" title="Underweight (< 18.5)"></div>
+                                <div class="bmi-segment seg-healthy" title="Healthy (18.5 - 24.9)"></div>
+                                <div class="bmi-segment seg-over" title="Overweight (25.0 - 29.9)"></div>
+                                <div class="bmi-segment seg-obese" title="Obesity (30.0+)"></div>
+                            </div>
+                        </div>
+                        <div class="bmi-scale-labels">
+                            <span>Underweight<br>&lt;18.5</span>
+                            <span>Healthy<br>18.5–24.9</span>
+                            <span>Overweight<br>25–29.9</span>
+                            <span>Obesity<br>30+</span>
+                        </div>
+                    </div>
+
                     <p id="bmiAdvice" class="bmi-advice"></p>
                 </div>
-            </div>
 
             <div class="bmi-card">
                 <h3>2. Select Your Weight Goal</h3>
