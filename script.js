@@ -154,7 +154,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         authCard.classList.add("shake");
     }
 
-    // Clear error message automatically as soon as the user types again (no reload needed)
     loginPassword.addEventListener("input", () => {
         if (wrongAttempts < 3) {
             errorBox.classList.add("hidden");
@@ -167,7 +166,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         }
     });
 
-    // Tab switching
     loginTab.addEventListener("click", () => {
         loginTab.classList.add("active");
         signupTab.classList.remove("active");
@@ -186,7 +184,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         successBox.classList.add("hidden");
     });
 
-    // Sign Up -> Saves to SQLite and redirects directly to index.html
     signupForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         signupError.classList.add("hidden");
@@ -242,7 +239,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         }
     });
 
-    // Log In -> Allows immediate retry without reloading
     loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (wrongAttempts >= 3) return;
@@ -276,7 +272,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
                 return;
             }
 
-            // Wrong password: keep fields enabled, clear password, and focus so user can retype right away
             const message = errorMessages[wrongAttempts] || data.error;
             wrongAttempts++;
 
@@ -301,7 +296,6 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
         }
     });
 
-    // Reset lockout without needing a page reload
     if (resetBtn) {
         resetBtn.addEventListener("click", () => {
             wrongAttempts = 0;
@@ -317,14 +311,23 @@ if (authCard && loginTab && signupTab && loginForm && signupForm) {
     }
 }
 
-// ================= 4. BMI Calculator & Service Matcher (index.html) =================
+// ================= 4. BMI Calculator & Visual Graph =================
+const serviceBmiForm = document.getElementById("serviceBmiForm");
+const bmiHeightInput = document.getElementById("bmiHeight");
+const bmiWeightInput = document.getElementById("bmiWeight");
+const bmiResultBox = document.getElementById("bmiResultBox");
+const bmiValue = document.getElementById("bmiValue");
+const bmiCategory = document.getElementById("bmiCategory");
+const bmiAdvice = document.getElementById("bmiAdvice");
 const bmiMarker = document.getElementById("bmiMarker");
 const bmiMarkerLabel = document.getElementById("bmiMarkerLabel");
 
-function updateBmiGraph(bmiNum) {
-    if (!bmiMarker || !bmiMarkerLabel) return;
+let currentCalculatedBmi = null;
+let currentActiveGoal = null;
 
-    // Map BMI from a 12–40 range onto 0%–100% of the bar
+function updateBmiGraph(bmiNum) {
+    if (!bmiMarker || !bmiMarkerLabel || !bmiCategory) return;
+
     const minBmi = 12;
     const maxBmi = 40;
     const clamped = Math.min(Math.max(bmiNum, minBmi), maxBmi);
@@ -333,7 +336,6 @@ function updateBmiGraph(bmiNum) {
     bmiMarker.style.left = `${percent}%`;
     bmiMarkerLabel.textContent = bmiNum.toFixed(1);
 
-    // Color-code the category badge to match the graph segment
     if (bmiNum < 18.5) {
         bmiCategory.style.color = "#38bdf8";
         bmiCategory.style.borderColor = "#38bdf8";
@@ -351,4 +353,267 @@ function updateBmiGraph(bmiNum) {
         bmiCategory.style.borderColor = "#f87171";
         bmiCategory.style.background = "rgba(248, 113, 113, 0.15)";
     }
+}
+
+if (serviceBmiForm && bmiHeightInput && bmiWeightInput) {
+    serviceBmiForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const heightCm = parseFloat(bmiHeightInput.value);
+        const weightKg = parseFloat(bmiWeightInput.value);
+
+        if (!heightCm || !weightKg || heightCm <= 0 || weightKg <= 0) return;
+
+        const heightM = heightCm / 100;
+        const bmi = weightKg / (heightM * heightM);
+        currentCalculatedBmi = bmi;
+
+        let category = "";
+        let advice = "";
+
+        if (bmi < 18.5) {
+            category = "Underweight";
+            advice = "You are Underweight (BMI < 18.5). Consider selecting 'Gain Weight' in Step 2 to focus on strength and healthy muscle building.";
+        } else if (bmi < 25) {
+            category = "Healthy Weight";
+            advice = "You are at a Healthy Weight (BMI 18.5 – 24.9). Choose either goal in Step 2 depending on whether you want to lean out or build extra muscle.";
+        } else if (bmi < 30) {
+            category = "Overweight";
+            advice = "You are Overweight (BMI 25.0 – 29.9). Selecting 'Lose Weight' in Step 2 will tailor your workouts for fat loss and conditioning.";
+        } else {
+            category = "Overweight (Obese Range)";
+            advice = "You are Overweight (BMI 30.0+). Selecting 'Lose Weight' in Step 2 will give you a structured, steady conditioning plan to build stamina safely.";
+        }
+
+        bmiValue.textContent = bmi.toFixed(1);
+        bmiCategory.textContent = category;
+        bmiAdvice.textContent = advice;
+
+        updateBmiGraph(bmi);
+        bmiResultBox.classList.remove("hidden");
+
+        // Refresh the active plan's dietary notes if a goal is already selected
+        if (currentActiveGoal) {
+            renderTrainingPlan(currentActiveGoal);
+        }
+    });
+}
+
+// ================= 5. Dynamic Training Plans & Dietary Advice =================
+const goalButtons = document.querySelectorAll(".goal-btn");
+const planReadyBanner = document.getElementById("planReadyBanner");
+const activeGoalText = document.getElementById("activeGoalText");
+const trainingPlanWrapper = document.getElementById("trainingPlanWrapper");
+const planTitle = document.getElementById("planTitle");
+const planStrategyText = document.getElementById("planStrategyText");
+const planMetrics = document.getElementById("planMetrics");
+const dietaryTitle = document.getElementById("dietaryTitle");
+const dietarySummary = document.getElementById("dietarySummary");
+const dietaryTipsList = document.getElementById("dietaryTipsList");
+const workoutDaysGrid = document.getElementById("workoutDaysGrid");
+
+// Research-backed 4-day splits & nutrition protocols tailored per goal
+const fitnessPlansData = {
+    "Lose Weight": {
+        title: "4-Day Fat Loss & Hybrid Conditioning Plan",
+        strategy: "Combines compound resistance training with metabolic conditioning and active recovery. Keeping rest periods shorter maintains an elevated heart rate to burn calories while preserving lean muscle mass.",
+        metrics: [
+            { label: "Schedule", value: "Mon / Tue / Thu / Fri" },
+            { label: "Session Length", value: "45–50 Mins" },
+            { label: "Rest Periods", value: "45–60 Secs" },
+            { label: "Cardio Target", value: "2x HIIT + 8k Daily Steps" }
+        ],
+        dietary: {
+            title: "Fat-Loss Dietary Protocol (Moderate Calorie Deficit)",
+            summary: "Aim for a sustainable daily deficit of 300–500 kcal below maintenance so you lose body fat steadily without losing energy during workouts.",
+            tips: [
+                "Prioritize Lean Protein (1.6–2.0g per kg of bodyweight): Chicken breast, fish, eggs, tofu, and Greek yogurt keep you full and protect muscle while dieting.",
+                "High-Volume Fiber Foods: Fill half your plate with leafy greens, broccoli, berries, and vegetables to stay satisfied on fewer calories.",
+                "Smart Carb Timing: Focus complex carbs (oats, brown rice, sweet potatoes) around your training sessions for energy, and reduce sugary drinks or ultra-processed snacks.",
+                "Hydration Target: Drink 2.5–3 liters of water daily—thirst is frequently mistaken for hunger."
+            ]
+        },
+        days: [
+            {
+                day: "Day 1 • Monday",
+                focus: "Full-Body Metabolic Strength",
+                exercises: [
+                    { name: "Goblet or Back Squats", sets: "4 × 10–12 reps" },
+                    { name: "Push-Ups or Dumbbell Bench Press", sets: "4 × 10–12 reps" },
+                    { name: "Bent-Over Dumbbell Rows", sets: "3 × 12 reps" },
+                    { name: "Walking Lunges", sets: "3 × 10/leg" },
+                    { name: "Kettlebell Swings (Finisher)", sets: "3 × 20 reps" }
+                ]
+            },
+            {
+                day: "Day 2 • Tuesday",
+                focus: "HIIT Conditioning & Core Circuit",
+                exercises: [
+                    { name: "Rowing Machine or Bike Sprints", sets: "8 × 30s fast / 90s easy" },
+                    { name: "Plank Hold", sets: "3 × 45 secs" },
+                    { name: "Dead Bugs", sets: "3 × 10/side" },
+                    { name: "Mountain Climbers", sets: "3 × 30 secs" }
+                ]
+            },
+            {
+                day: "Day 3 • Thursday",
+                focus: "Upper/Lower Hybrid Circuit",
+                exercises: [
+                    { name: "Romanian Deadlifts", sets: "4 × 10 reps" },
+                    { name: "Overhead Dumbbell Press", sets: "3 × 10–12 reps" },
+                    { name: "Lat Pulldowns or Assisted Pull-Ups", sets: "3 × 10–12 reps" },
+                    { name: "Step-Ups", sets: "3 × 12/leg" },
+                    { name: "Battle Ropes or Jumping Jacks", sets: "3 × 40 secs" }
+                ]
+            },
+            {
+                day: "Day 4 • Friday",
+                focus: "Low-Impact Conditioning & Mobility",
+                exercises: [
+                    { name: "Incline Treadmill Brisk Walk", sets: "25–30 mins steady" },
+                    { name: "Cossack Squats", sets: "3 × 10/side" },
+                    { name: "Face Pulls", sets: "3 × 15 reps" },
+                    { name: "World's Greatest Stretch & Foam Roll", sets: "10 mins" }
+                ]
+            }
+        ]
+    },
+    "Gain Weight": {
+        title: "4-Day Upper/Lower Hypertrophy & Mass Plan",
+        strategy: "Built around progressive overload across an Upper/Lower split, hitting every major muscle group twice per week with longer rest periods so you can lift heavier and stimulate maximum muscle growth.",
+        metrics: [
+            { label: "Schedule", value: "Mon / Tue / Thu / Fri" },
+            { label: "Session Length", value: "60–75 Mins" },
+            { label: "Rest Periods", value: "2–3 Mins (Compounds)" },
+            { label: "Progression", value: "Double Progression (Add Reps, Then Weight)" }
+        ],
+        dietary: {
+            title: "Muscle-Gain Dietary Protocol (Clean Calorie Surplus)",
+            summary: "Eat in a controlled surplus of +300 to +500 kcal above maintenance daily to fuel heavy compound lifts and build lean muscle without excessive fat gain.",
+            tips: [
+                "Consistent Protein Intake (1.8–2.2g per kg of bodyweight): Spread 30–40g of protein across 4–5 meals daily (eggs, lean beef, chicken, salmon, whey, cottage cheese).",
+                "Calorie-Dense Complex Carbs: Fuel intense sessions with rice, pasta, oats, potatoes, whole-grain bread, and bananas.",
+                "Healthy Fats for Easy Calories: Add olive oil, avocado, peanut butter, nuts, and whole eggs to boost daily calories without feeling overly stuffed.",
+                "Post-Workout Recovery & Sleep: Pair fast-digesting carbs and protein within 1–2 hours after lifting, and aim for 7.5–9 hours of sleep for muscle repair."
+            ]
+        },
+        days: [
+            {
+                day: "Day 1 • Monday",
+                focus: "Upper Body A (Strength & Push Focus)",
+                exercises: [
+                    { name: "Barbell or Dumbbell Bench Press", sets: "4 × 6–8 reps" },
+                    { name: "One-Arm Dumbbell or Barbell Row", sets: "4 × 8–10 reps" },
+                    { name: "Incline Dumbbell Press", sets: "3 × 8–12 reps" },
+                    { name: "Lat Pulldowns or Pull-Ups", sets: "3 × 8–12 reps" },
+                    { name: "Dumbbell Lateral Raises", sets: "3 × 12–15 reps" },
+                    { name: "Barbell or Dumbbell Bicep Curls", sets: "3 × 10–12 reps" }
+                ]
+            },
+            {
+                day: "Day 2 • Tuesday",
+                focus: "Lower Body A (Quad & Squat Focus)",
+                exercises: [
+                    { name: "Barbell Back Squat or Hack Squat", sets: "4 × 6–8 reps" },
+                    { name: "Romanian Deadlift", sets: "3 × 8–10 reps" },
+                    { name: "Bulgarian Split Squats", sets: "3 × 8–12/leg" },
+                    { name: "Lying or Seated Leg Curls", sets: "3 × 10–12 reps" },
+                    { name: "Standing Calf Raises", sets: "4 × 10–15 reps" },
+                    { name: "Cable Crunches", sets: "3 × 12–15 reps" }
+                ]
+            },
+            {
+                day: "Day 3 • Thursday",
+                focus: "Upper Body B (Vertical & Hypertrophy)",
+                exercises: [
+                    { name: "Overhead Barbell or Dumbbell Press", sets: "4 × 6–8 reps" },
+                    { name: "Seated Cable Row", sets: "4 × 8–12 reps" },
+                    { name: "Weighted Dips or Machine Chest Press", sets: "3 × 8–12 reps" },
+                    { name: "Face Pulls", sets: "3 × 12–15 reps" },
+                    { name: "Cable Triceps Rope Pushdowns", sets: "3 × 10–15 reps" },
+                    { name: "Hammer Curls", sets: "3 × 10–12 reps" }
+                ]
+            },
+            {
+                day: "Day 4 • Friday",
+                focus: "Lower Body B (Posterior Chain & Glutes)",
+                exercises: [
+                    { name: "Conventional or Trap-Bar Deadlift", sets: "3 × 5–8 reps" },
+                    { name: "Leg Press", sets: "4 × 10–12 reps" },
+                    { name: "Barbell Hip Thrusts", sets: "3 × 8–12 reps" },
+                    { name: "Leg Extensions", sets: "3 × 12–15 reps" },
+                    { name: "Seated Calf Raises", sets: "4 × 12–15 reps" },
+                    { name: "Hanging Leg Raises", sets: "3 × 10–15 reps" }
+                ]
+            }
+        ]
+    }
+};
+
+function renderTrainingPlan(goal) {
+    const plan = fitnessPlansData[goal];
+    if (!plan || !trainingPlanWrapper) return;
+
+    currentActiveGoal = goal;
+
+    // Update top banner
+    if (activeGoalText && planReadyBanner) {
+        activeGoalText.textContent = goal;
+        planReadyBanner.classList.remove("hidden");
+    }
+
+    // Update plan header & strategy
+    planTitle.textContent = plan.title;
+    planStrategyText.textContent = plan.strategy;
+
+    // Render metric pills
+    planMetrics.innerHTML = plan.metrics
+        .map(m => `<div class="metric-pill">${m.label}: <span>${m.value}</span></div>`)
+        .join("");
+
+    // Render dietary advice (and customize summary slightly if BMI was calculated)
+    dietaryTitle.textContent = plan.dietary.title;
+    let customSummary = plan.dietary.summary;
+    if (currentCalculatedBmi !== null) {
+        customSummary += ` (Tailored alongside your calculated BMI of ${currentCalculatedBmi.toFixed(1)}).`;
+    }
+    dietarySummary.textContent = customSummary;
+
+    dietaryTipsList.innerHTML = plan.dietary.tips
+        .map(tip => `<li><i class='bx bx-check'></i> <span>${tip}</span></li>`)
+        .join("");
+
+    // Render 4-day workout grid
+    workoutDaysGrid.innerHTML = plan.days
+        .map(dayObj => `
+            <div class="day-card">
+                <span class="day-badge">${dayObj.day}</span>
+                <h4>${dayObj.focus}</h4>
+                <ul class="exercise-list">
+                    ${dayObj.exercises.map(ex => `
+                        <li>
+                            <span>${ex.name}</span>
+                            <span class="exercise-sets">${ex.sets}</span>
+                        </li>
+                    `).join("")}
+                </ul>
+            </div>
+        `)
+        .join("");
+
+    // Show wrapper and smoothly scroll to it
+    trainingPlanWrapper.classList.remove("hidden");
+    trainingPlanWrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+if (goalButtons.length > 0) {
+    goalButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            goalButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const selectedGoal = btn.getAttribute("data-goal");
+            renderTrainingPlan(selectedGoal);
+        });
+    });
 }
