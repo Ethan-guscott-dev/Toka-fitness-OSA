@@ -186,6 +186,8 @@ span {
 }
 
 .row {
+    display: block;
+    color: var(--text-color);
     background: var(--bg-color);
     border-radius: 2rem;
     border: 1px solid transparent;
@@ -1283,4 +1285,90 @@ body:has(.auth-card) {
     .goal-buttons {
         grid-template-columns: 1fr;
     }
+}
+
+/* ================= Visual BMI Range Graph ================= */
+.bmi-graph-container {
+    margin: 2.2rem 0 1.8rem;
+    padding-top: 2.8rem;
+}
+
+.bmi-bar-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.bmi-bar {
+    display: flex;
+    height: 1.4rem;
+    width: 100%;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #222222;
+    border: 1px solid #333333;
+}
+
+.bmi-segment {
+    height: 100%;
+}
+
+/* Proportional widths across a BMI scale of 12 to 40 */
+.seg-under {
+    width: 23%;
+    background: #38bdf8; /* Blue for Underweight */
+}
+
+.seg-healthy {
+    width: 23%;
+    background: #45ffca; /* ToKa Mint for Healthy */
+}
+
+.seg-over {
+    width: 18%;
+    background: #facc15; /* Yellow/Amber for Overweight */
+}
+
+.seg-obese {
+    width: 36%;
+    background: #f87171; /* Coral/Red for Obesity Range */
+}
+
+.bmi-marker {
+    position: absolute;
+    top: -3.2rem;
+    transform: translateX(-50%);
+    transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 5;
+}
+
+.bmi-marker span {
+    background: var(--text-color);
+    color: var(--bg-color);
+    font-size: 1.2rem;
+    font-weight: 800;
+    padding: 0.2rem 0.7rem;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.bmi-marker::after {
+    content: "";
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--text-color);
+}
+
+.bmi-scale-labels {
+    display: grid;
+    grid-template-columns: 23% 23% 18% 36%;
+    margin-top: 0.8rem;
+    font-size: 1.15rem;
+    color: #aaaaaa;
+    text-align: center;
+    line-height: 1.3;
 }
