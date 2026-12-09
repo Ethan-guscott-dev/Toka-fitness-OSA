@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weight Gain | ToKa Fitness</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-service="weight-gain">
+
+    <header>
+        <a href="index.html" class="logo">ToKa <span>Fitness</span></a>
+        <div class="bx bx-menu" id="menu-icon"></div>
+        <ul class="navbar">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#services" class="active">Services</a></li>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#plans">Pricing</a></li>
+            <li><a href="index.html#review">Review</a></li>
+        </ul>
+        <div class="top-btn" id="authActionArea">
+            <a href="login.html" class="nav-btn" id="headerAuthBtn">Log In</a>
+        </div>
+    </header>
+
+    <section class="service-detail-section">
+        <div class="service-detail-header">
+            <a href="index.html#services" class="back-link"><i class='bx bx-left-arrow-alt'></i> Back to All Services</a>
+            <h2 class="heading">Weight <span>Gain</span></h2>
+            <p class="bmi-subtitle">
+                Pack on lean muscle mass without unwanted fat. Check your BMI baseline and calculate your daily calorie surplus and macro targets below.
+            </p>
+        </div>
+
+        <div class="bmi-container">
+            <!-- Step 1: Shared BMI Calculator -->
+            <div class="bmi-card">
+                <h3>1. Calculate Your BMI</h3>
+                <form id="serviceBmiForm">
+                    <div class="bmi-input-row">
+                        <div class="bmi-input-group">
+                            <label for="bmiHeight">Height (cm)</label>
+                            <input type="number" id="bmiHeight" placeholder="e.g. 175" min="50" max="260" step="0.1" required>
+                        </div>
+                        <div class="bmi-input-group">
+                            <label for="bmiWeight">Weight (kg)</label>
+                            <input type="number" id="bmiWeight" placeholder="e.g. 64" min="20" max="350" step="0.1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn bmi-calc-btn">Calculate BMI</button>
+                </form>
+
+                <div id="bmiResultBox" class="bmi-result hidden">
+                    <div class="bmi-score-row">
+                        <span class="bmi-label">Your BMI:</span>
+                        <span id="bmiValue" class="bmi-value">--</span>
+                        <span id="bmiCategory" class="bmi-badge">--</span>
+                    </div>
+                    <div class="bmi-graph-container">
+                        <div class="bmi-bar-wrapper">
+                            <div id="bmiMarker" class="bmi-marker" style="left: 0%;">
+                                <span id="bmiMarkerLabel">0</span>
+                            </div>
+                            <div class="bmi-bar">
+                                <div class="bmi-segment seg-under"></div>
+                                <div class="bmi-segment seg-healthy"></div>
+                                <div class="bmi-segment seg-over"></div>
+                                <div class="bmi-segment seg-obese"></div>
+                            </div>
+                        </div>
+                        <div class="bmi-scale-labels">
+                            <span>Underweight<br>&lt;18.5</span>
+                            <span>Healthy<br>18.5–24.9</span>
+                            <span>Overweight<br>25–29.9</span>
+                            <span>Obesity<br>30+</span>
+                        </div>
+                    </div>
+                    <p id="bmiAdvice" class="bmi-advice"></p>
+                </div>
+            </div>
+
+            <!-- Step 2: Unique Calorie Surplus & Bulk Tier Tool -->
+            <div class="bmi-card">
+                <h3>2. Choose Your Bulk Surplus</h3>
+                <p class="step-desc">Enter your current weight (kg) and pick a surplus speed to calculate your daily protein, carbs, and hypertrophy split:</p>
+
+                <div class="bmi-input-group" style="margin-bottom: 1.5rem;">
+                    <label for="bulkWeightInput">Current Bodyweight (kg)</label>
+                    <input type="number" id="bulkWeightInput" placeholder="e.g. 64" min="30" max="250" step="0.5">
+                </div>
+
+                <div class="goal-buttons">
+                    <button type="button" class="goal-btn bulk-btn" data-surplus="300">
+                        <i class='bx bx-up-arrow-alt'></i> Lean Bulk (+300 kcal)
+                    </button>
+                    <button type="button" class="goal-btn bulk-btn" data-surplus="550">
+                        <i class='bx bx-chevrons-up'></i> Mass Gain (+550 kcal)
+                    </button>
+                </div>
+
+                <div id="planReadyBanner" class="plan-ready-banner hidden">
+                    <p><i class='bx bx-check-circle'></i> Daily Target: <strong id="activeGoalText"></strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Output -->
+        <div id="trainingPlanWrapper" class="training-plan-wrapper hidden">
+            <div class="plan-overview-box">
+                <h3 id="planTitle">4-Day Hypertrophy & Mass Plan</h3>
+                <p id="planStrategyText"></p>
+                <div class="plan-metrics" id="planMetrics"></div>
+
+                <div id="planDietaryBox" class="dietary-advice-box">
+                    <h4><i class='bx bx-restaurant'></i> <span id="dietaryTitle">Dietary Advice</span></h4>
+                    <p id="dietarySummary"></p>
+                    <ul id="dietaryTipsList" class="dietary-tips-list"></ul>
+                </div>
+            </div>
+
+            <div class="workout-days-grid" id="workoutDaysGrid"></div>
+
+            <div class="plan-cta-box">
+                <h4>Ready to start this program with our coaches?</h4>
+                <a href="login.html" class="btn">Lock In This Plan</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social">
+            <a href="#"><i class='bx bxl-facebook'></i></a>
+            <a href="#"><i class='bx bxl-instagram'></i></a>
+            <a href="#"><i class='bx bxl-linkedin'></i></a>
+        </div>
+        <p class="copyright">&copy; ToKa Fitness 2026 - All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
