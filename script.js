@@ -354,7 +354,7 @@ function updateBmiGraph(bmiNum) {
         bmiCategory.style.background = "rgba(248, 113, 113, 0.15)";
     }
 }
-
+// Altura y Peso //
 if (serviceBmiForm && bmiHeightInput && bmiWeightInput) {
     serviceBmiForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -614,6 +614,102 @@ if (goalButtons.length > 0) {
 
             const selectedGoal = btn.getAttribute("data-goal");
             renderTrainingPlan(selectedGoal);
+        });
+    });
+}
+
+// ================= Weight Gain Page Logic =================
+const bulkTierBtns = document.querySelectorAll(".bulk-tier-btn");
+if (bulkTierBtns.length > 0) {
+    bulkTierBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const weightInput = document.getElementById("bulkWeight").value || document.getElementById("bmiWeight").value;
+            const weight = parseFloat(weightInput);
+            if (!weight || weight <= 0) {
+                alert("Please enter your current bodyweight in kg first.");
+                return;
+            }
+
+            bulkTierBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const surplus = parseInt(btn.getAttribute("data-surplus"), 10);
+            const maintenance = Math.round(weight * 33);
+            const targetCalories = maintenance + surplus;
+            const proteinGrams = Math.round(weight * 2.0);
+            const fatGrams = Math.round((targetCalories * 0.25) / 9);
+            const carbGrams = Math.round((targetCalories - (proteinGrams * 4) - (fatGrams * 9)) / 4);
+
+            document.getElementById("bulkCaloriesText").textContent = targetCalories;
+            document.getElementById("bulkProteinText").textContent = proteinGrams;
+            document.getElementById("bulkMacroBanner").classList.remove("hidden");
+
+            displayCustomServicePlan({
+                title: surplus === 300 ? "4-Day Lean Hypertrophy & Mass Plan" : "4-Day Hardgainer High-Volume Mass Plan",
+                strategy: `Designed for a +${surplus} kcal daily surplus. Focuses on mechanical tension, controlled eccentric reps (3 seconds down), and progressive overload to convert extra calories into dense muscle tissue.`,
+                metrics: [
+                    { label: "Daily Calories", value: `${targetCalories} kcal` },
+                    { label: "Protein / Carbs / Fat", value: `${proteinGrams}g / ${carbGrams}g / ${fatGrams}g` },
+                    { label: "Rest Periods", value: "2–3 Mins" },
+                    { label: "Expected Gain", value: surplus === 300 ? "0.25–0.4 kg/wk" : "0.5–0.7 kg/wk" }
+                ],
+                dietary: {
+                    title: "High-Calorie Clean Bulking Protocol",
+                    summary: `Hit ${targetCalories} kcal daily across 4–5 meals so your muscles stay in a constant anabolic state.`,
+                    tips: [
+                        `Daily Protein Anchor: Aim for ${proteinGrams}g of protein (eggs, chicken thighs, lean beef, salmon, Greek yogurt, whey).`,
+                        `High-Energy Carb Fuel: Eat ${carbGrams}g of carbs daily from jasmine rice, oats, pasta, potatoes, and bananas.`,
+                        "Liquid Calories Trick: Blend oats, peanut butter, banana, milk, and whey for an easy 700-kcal post-workout shake.",
+                        "Minimize Junk Cardio: Keep cardio to 2 short 15-minute walks per week so you don't burn away your calorie surplus."
+                    ]
+                },
+                days: [
+                    {
+                        day: "Day 1 • Monday",
+                        focus: "Chest & Triceps Hypertrophy",
+                        exercises: [
+                            { name: "Incline Dumbbell Bench Press", sets: "4 × 8–10 reps" },
+                            { name: "Flat Barbell Bench Press", sets: "3 × 6–8 reps" },
+                            { name: "Cable Chest Flyes", sets: "3 × 12–15 reps" },
+                            { name: "Overhead Dumbbell Triceps Extension", sets: "3 × 10–12 reps" },
+                            { name: "Cable Rope Pushdowns", sets: "3 × 12–15 reps" }
+                        ]
+                    },
+                    {
+                        day: "Day 2 • Tuesday",
+                        focus: "Back & Biceps Thickness",
+                        exercises: [
+                            { name: "Weighted Pull-Ups or Lat Pulldowns", sets: "4 × 8–10 reps" },
+                            { name: "Chest-Supported T-Bar or Dumbbell Row", sets: "4 × 8–10 reps" },
+                            { name: "Seated Cable Row (Close Grip)", sets: "3 × 10–12 reps" },
+                            { name: "EZ-Bar Bicep Curls", sets: "3 × 8–12 reps" },
+                            { name: "Incline Dumbbell Curls", sets: "3 × 10–12 reps" }
+                        ]
+                    },
+                    {
+                        day: "Day 3 • Thursday",
+                        focus: "Quad & Hamstring Mass",
+                        exercises: [
+                            { name: "Barbell Back Squat", sets: "4 × 6–8 reps" },
+                            { name: "Leg Press (Controlled Tempo)", sets: "4 × 10–12 reps" },
+                            { name: "Romanian Deadlift", sets: "3 × 8–10 reps" },
+                            { name: "Seated Leg Curls", sets: "3 × 10–12 reps" },
+                            { name: "Standing Calf Raises", sets: "4 × 12–15 reps" }
+                        ]
+                    },
+                    {
+                        day: "Day 4 • Friday",
+                        focus: "Shoulders, Traps & Core",
+                        exercises: [
+                            { name: "Seated Dumbbell Overhead Press", sets: "4 × 8–10 reps" },
+                            { name: "Dumbbell Lateral Raises", sets: "4 × 12–15 reps" },
+                            { name: "Rear Delt Machine Flyes", sets: "3 × 12–15 reps" },
+                            { name: "Dumbbell Shrugs", sets: "3 × 10–12 reps" },
+                            { name: "Hanging Leg Raises", sets: "3 × 12–15 reps" }
+                        ]
+                    }
+                ]
+            });
         });
     });
 }
