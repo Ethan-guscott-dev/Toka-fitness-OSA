@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* Matches the dark card style from your screenshot */
+    .bmi-card {
+      background-color: #000000;
+      border-radius: 20px;
+      padding: 28px;
+      width: 320px;
+      box-shadow: 0 0 25px rgba(45, 212, 191, 0.15);
+      border: 1px solid #1f2937;
+    }
+
+    .bmi-card h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 14px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background-color: #111827;
+      color: #ffffff;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #2dd4bf;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background-color: #2dd4bf;
+      color: #000000;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #14b8a6;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      background-color: #111827;
+      border-radius: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    .bmi-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: #2dd4bf;
+      margin: 0;
+    }
+
+    .bmi-category {
+      font-size: 14px;
+      color: #d1d5db;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bmi-card">
+    <h2>BMI Calculator</h2>
+    
+    <div class="input-group">
+      <label for="weight">Weight (kg)</label>
+      <input type="number" id="weight" placeholder="e.g. 65" step="0.1">
+    </div>
+
+    <div class="input-group">
+      <label for="height">Height (cm)</label>
+      <input type="number" id="height" placeholder="e.g. 170" step="0.1">
+    </div>
+
+    <button onclick="calculateBMI()">Calculate BMI</button>
+
+    <div class="result" id="resultBox">
+      <p class="bmi-value" id="bmiValue">--</p>
+      <p class="bmi-category" id="bmiCategory"></p>
+    </div>
+  </div>
+
+  <script>
+    function calculateBMI() {
+      const weight = parseFloat(document.getElementById('weight').value);
+      const heightCm = parseFloat(document.getElementById('height').value);
+      const resultBox = document.getElementById('resultBox');
+      const bmiValueEl = document.getElementById('bmiValue');
+      const bmiCategoryEl = document.getElementById('bmiCategory');
+
+      if (!weight || !heightCm || weight <= 0 || heightCm <= 0) {
+        alert("Please enter valid positive numbers for weight and height.");
+        return;
+      }
+
+      const heightM = heightCm / 100;
+      const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+      let category = "";
+      if (bmi < 18.5) {
+        category = "Underweight";
+      } else if (bmi < 25) {
+        category = "Healthy Weight";
+      } else if (bmi < 30) {
+        category = "Overweight";
+      } else {
+        category = "Obesity";
+      }
+
+      bmiValueEl.textContent = bmi;
+      bmiCategoryEl.textContent = category;
+      resultBox.style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
