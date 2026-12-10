@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strength Training | ToKa Fitness</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-service="strength-training">
+
+    <header>
+        <a href="index.html" class="logo">ToKa <span>Fitness</span></a>
+        <div class="bx bx-menu" id="menu-icon"></div>
+        <ul class="navbar">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#services" class="active">Services</a></li>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#plans">Pricing</a></li>
+            <li><a href="index.html#review">Review</a></li>
+        </ul>
+        <div class="top-btn" id="authActionArea">
+            <a href="login.html" class="nav-btn" id="headerAuthBtn">Log In</a>
+        </div>
+    </header>
+
+    <section class="service-detail-section">
+        <div class="service-detail-header">
+            <a href="index.html#services" class="back-link"><i class='bx bx-left-arrow-alt'></i> Back to All Services</a>
+            <h2 class="heading">Strength <span>Training</span></h2>
+            <p class="bmi-subtitle">
+                Build raw barbell strength and neuromuscular power. Check your BMI baseline, then estimate your 1-Rep Max (1RM) to unlock exact percentage-based working weights.
+            </p>
+        </div>
+
+        <div class="bmi-container">
+            <!-- Step 1: Standard Shared BMI Calculator -->
+            <div class="bmi-card">
+                <h3>1. Calculate Your BMI</h3>
+                <form id="serviceBmiForm">
+                    <div class="bmi-input-row">
+                        <div class="bmi-input-group">
+                            <label for="bmiHeight">Height (cm)</label>
+                            <input type="number" id="bmiHeight" placeholder="e.g. 178" min="50" max="260" step="0.1" required>
+                        </div>
+                        <div class="bmi-input-group">
+                            <label for="bmiWeight">Weight (kg)</label>
+                            <input type="number" id="bmiWeight" placeholder="e.g. 80" min="20" max="350" step="0.1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn bmi-calc-btn">Calculate BMI</button>
+                </form>
+
+                <div id="bmiResultBox" class="bmi-result hidden">
+                    <div class="bmi-score-row">
+                        <span class="bmi-label">Your BMI:</span>
+                        <span id="bmiValue" class="bmi-value">--</span>
+                        <span id="bmiCategory" class="bmi-badge">--</span>
+                    </div>
+                    <div class="bmi-graph-container">
+                        <div class="bmi-bar-wrapper">
+                            <div id="bmiMarker" class="bmi-marker" style="left: 0%;">
+                                <span id="bmiMarkerLabel">0</span>
+                            </div>
+                            <div class="bmi-bar">
+                                <div class="bmi-segment seg-under"></div>
+                                <div class="bmi-segment seg-healthy"></div>
+                                <div class="bmi-segment seg-over"></div>
+                                <div class="bmi-segment seg-obese"></div>
+                            </div>
+                        </div>
+                        <div class="bmi-scale-labels">
+                            <span>Underweight<br>&lt;18.5</span>
+                            <span>Healthy<br>18.5–24.9</span>
+                            <span>Overweight<br>25–29.9</span>
+                            <span>Obesity<br>30+</span>
+                        </div>
+                    </div>
+                    <p id="bmiAdvice" class="bmi-advice"></p>
+                </div>
+            </div>
+
+            <!-- Step 2: Unique 1RM & Relative Strength Tool -->
+            <div class="bmi-card">
+                <h3>2. Estimate Your 1RM &amp; Training Style</h3>
+                <p class="step-desc">Enter a recent heavy set (1–10 reps) to calculate your 1-Rep Max, bodyweight strength ratio, and exact bar loads:</p>
+
+                <div class="bmi-input-row" style="margin-bottom: 1.2rem;">
+                    <div class="bmi-input-group">
+                        <label for="strengthLiftSelect">Anchor Lift</label>
+                        <select id="strengthLiftSelect" style="width: 100%; padding: 1.1rem; border-radius: 0.8rem; background: var(--bg-color); color: var(--text-color); border: 1px solid rgba(69, 255, 202, 0.25);">
+                            <option value="squat">Back Squat</option>
+                            <option value="bench">Bench Press</option>
+                            <option value="deadlift">Deadlift</option>
+                            <option value="ohp">Overhead Press</option>
+                        </select>
+                    </div>
+                    <div class="bmi-input-group">
+                        <label for="strengthWeightLifted">Weight Lifted (kg)</label>
+                        <input type="number" id="strengthWeightLifted" placeholder="e.g. 90" min="10" max="450" step="2.5">
+                    </div>
+                </div>
+
+                <div class="bmi-input-row" style="margin-bottom: 1.5rem;">
+                    <div class="bmi-input-group">
+                        <label for="strengthRepsDone">Reps Completed (1–10)</label>
+                        <input type="number" id="strengthRepsDone" placeholder="e.g. 5" min="1" max="10" step="1">
+                    </div>
+                    <div class="bmi-input-group">
+                        <label for="strengthBodyweight">Bodyweight (kg)</label>
+                        <input type="number" id="strengthBodyweight" placeholder="e.g. 80" min="30" max="250" step="0.5">
+                    </div>
+                </div>
+
+                <div class="goal-buttons">
+                    <button type="button" class="goal-btn strength-btn" data-style="pure">
+                        <i class='bx bx-dumbbell'></i> Pure Max Strength (85–92% 1RM)
+                    </button>
+                    <button type="button" class="goal-btn strength-btn" data-style="powerbuilding">
+                        <i class='bx bx-trending-up'></i> Powerbuilding (Strength + Size)
+                    </button>
+                </div>
+
+                <div id="planReadyBanner" class="plan-ready-banner hidden">
+                    <p><i class='bx bx-check-circle'></i> Estimated 1RM: <strong id="activeGoalText"></strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Output -->
+        <div id="trainingPlanWrapper" class="training-plan-wrapper hidden">
+            <div class="plan-overview-box">
+                <h3 id="planTitle">4-Day Percentage-Based Strength Plan</h3>
+                <p id="planStrategyText"></p>
+                <div class="plan-metrics" id="planMetrics"></div>
+
+                <div id="planDietaryBox" class="dietary-advice-box">
+                    <h4><i class='bx bx-bar-chart-alt-2'></i> <span id="dietaryTitle">Strength &amp; CNS Recovery Protocol</span></h4>
+                    <p id="dietarySummary"></p>
+                    <ul id="dietaryTipsList" class="dietary-tips-list"></ul>
+                </div>
+            </div>
+
+            <div class="workout-days-grid" id="workoutDaysGrid"></div>
+
+            <div class="plan-cta-box">
+                <h4>Ready to hit new PRs with our strength coaches?</h4>
+                <a href="login.html" class="btn">Lock In This Plan</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="social">
+            <a href="#"><i class='bx bxl-facebook'></i></a>
+            <a href="#"><i class='bx bxl-instagram'></i></a>
+            <a href="#"><i class='bx bxl-linkedin'></i></a>
+        </div>
+        <p class="copyright">&copy; ToKa Fitness 2026 - All Rights Reserved</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
