@@ -619,97 +619,488 @@ if (goalButtons.length > 0) {
 }
 
 // ================= Weight Gain Page Logic =================
-const bulkTierBtns = document.querySelectorAll(".bulk-tier-btn");
-if (bulkTierBtns.length > 0) {
-    bulkTierBtns.forEach(btn => {
+const bulkBtns = document.querySelectorAll(".bulk-btn");
+const bulkWeightInput = document.getElementById("bulkWeightInput");
+
+// Auto-fill bulk bodyweight input if user already typed weight in Step 1
+if (bmiWeightInput && bulkWeightInput) {
+    bmiWeightInput.addEventListener("input", () => {
+        if (!bulkWeightInput.value) {
+            bulkWeightInput.value = bmiWeightInput.value;
+        }
+    });
+}
+
+const bulkWorkoutsData = {
+    300: {
+        title: "4-Day Lean Bulk Upper/Lower Hypertrophy Plan",
+        strategy: "Designed for a controlled +300 kcal surplus. Hits every muscle group twice per week using moderate volume and strict progressive overload to maximize lean muscle gain while keeping fat gain minimal.",
+        rest: "2–2.5 Mins",
+        expectedGain: "0.25–0.4 kg / week",
+        dietaryTitle: "Lean Bulk Dietary Protocol (+300 kcal Surplus)",
+        days: [
+            {
+                day: "Day 1 • Monday",
+                focus: "Upper Body A (Horizontal Push & Pull)",
+                exercises: [
+                    { name: "Flat Barbell or Dumbbell Bench Press", sets: "4 × 6–8 reps" },
+                    { name: "Chest-Supported Dumbbell Row", sets: "4 × 8–10 reps" },
+                    { name: "Incline Dumbbell Press", sets: "3 × 8–12 reps" },
+                    { name: "Lat Pulldowns (Neutral Grip)", sets: "3 × 10–12 reps" },
+                    { name: "Dumbbell Lateral Raises", sets: "3 × 12–15 reps" },
+                    { name: "Cable Triceps Pushdowns", sets: "3 × 10–12 reps" }
+                ]
+            },
+            {
+                day: "Day 2 • Tuesday",
+                focus: "Lower Body A (Quad & Squat Focus)",
+                exercises: [
+                    { name: "Barbell Back Squat or Hack Squat", sets: "4 × 6–8 reps" },
+                    { name: "Romanian Deadlift", sets: "3 × 8–10 reps" },
+                    { name: "Bulgarian Split Squats", sets: "3 × 8–10/leg" },
+                    { name: "Seated Leg Curls", sets: "3 × 10–12 reps" },
+                    { name: "Standing Calf Raises", sets: "4 × 12–15 reps" },
+                    { name: "Hanging Leg Raises", sets: "3 × 10–15 reps" }
+                ]
+            },
+            {
+                day: "Day 3 • Thursday",
+                focus: "Upper Body B (Vertical & Arm Hypertrophy)",
+                exercises: [
+                    { name: "Seated Dumbbell Overhead Press", sets: "4 × 8–10 reps" },
+                    { name: "Weighted Pull-Ups or Assisted Pull-Ups", sets: "4 × 8–10 reps" },
+                    { name: "Cable Chest Flyes", sets: "3 × 12–15 reps" },
+                    { name: "Seated Cable Row", sets: "3 × 10–12 reps" },
+                    { name: "Incline Dumbbell Bicep Curls", sets: "3 × 10–12 reps" },
+                    { name: "Overhead Cable Triceps Extensions", sets: "3 × 10–12 reps" }
+                ]
+            },
+            {
+                day: "Day 4 • Friday",
+                focus: "Lower Body B (Posterior Chain & Glutes)",
+                exercises: [
+                    { name: "Trap-Bar or Conventional Deadlift", sets: "3 × 5–8 reps" },
+                    { name: "Leg Press", sets: "4 × 10–12 reps" },
+                    { name: "Barbell Hip Thrusts", sets: "3 × 8–12 reps" },
+                    { name: "Leg Extensions", sets: "3 × 12–15 reps" },
+                    { name: "Seated Calf Raises", sets: "4 × 12–15 reps" },
+                    { name: "Cable Crunches", sets: "3 × 12–15 reps" }
+                ]
+            }
+        ]
+    },
+    550: {
+        title: "5-Day Mass Gain PPLUL Power-Hypertrophy Plan",
+        strategy: "Built to put a +550 kcal surplus to work. Combines heavy Push/Pull/Legs strength sessions early in the week with high-volume Upper/Lower hypertrophy days to maximize total weekly muscle growth.",
+        rest: "2.5–3 Mins (Compounds)",
+        expectedGain: "0.5–0.7 kg / week",
+        dietaryTitle: "Mass Gain Dietary Protocol (+550 kcal Surplus)",
+        days: [
+            {
+                day: "Day 1 • Monday",
+                focus: "Push (Heavy Chest, Shoulders & Triceps)",
+                exercises: [
+                    { name: "Flat Barbell Bench Press", sets: "4 × 5–7 reps" },
+                    { name: "Standing Barbell Overhead Press", sets: "3 × 6–8 reps" },
+                    { name: "Incline Dumbbell Press", sets: "3 × 8–10 reps" },
+                    { name: "Dumbbell Lateral Raises", sets: "4 × 12–15 reps" },
+                    { name: "Close-Grip Bench Press or Dips", sets: "3 × 8–10 reps" }
+                ]
+            },
+            {
+                day: "Day 2 • Tuesday",
+                focus: "Pull (Heavy Back, Rear Delts & Biceps)",
+                exercises: [
+                    { name: "Barbell Bent-Over Row", sets: "4 × 6–8 reps" },
+                    { name: "Weighted Pull-Ups or Lat Pulldowns", sets: "4 × 8–10 reps" },
+                    { name: "Single-Arm Dumbbell Row", sets: "3 × 8–10/arm" },
+                    { name: "Face Pulls", sets: "3 × 15 reps" },
+                    { name: "EZ-Bar Bicep Curls", sets: "4 × 8–12 reps" }
+                ]
+            },
+            {
+                day: "Day 3 • Wednesday",
+                focus: "Legs (Heavy Squat & Hinge Strength)",
+                exercises: [
+                    { name: "Barbell Back Squat", sets: "4 × 5–7 reps" },
+                    { name: "Romanian Deadlift", sets: "4 × 6–8 reps" },
+                    { name: "Hack Squat or Leg Press", sets: "3 × 10–12 reps" },
+                    { name: "Lying Leg Curls", sets: "3 × 10–12 reps" },
+                    { name: "Standing Calf Raises", sets: "4 × 10–15 reps" }
+                ]
+            },
+            {
+                day: "Day 4 • Friday",
+                focus: "Upper Hypertrophy (Volume & Pump)",
+                exercises: [
+                    { name: "Incline Barbell or Machine Press", sets: "4 × 8–12 reps" },
+                    { name: "Seated Cable Row (Wide Grip)", sets: "4 × 10–12 reps" },
+                    { name: "Cable Lateral Raises", sets: "4 × 12–15 reps" },
+                    { name: "Pec Deck or Cable Flyes", sets: "3 × 12–15 reps" },
+                    { name: "Hammer Curls superset Rope Pushdowns", sets: "3 × 12 reps" }
+                ]
+            },
+            {
+                day: "Day 5 • Saturday",
+                focus: "Lower Hypertrophy & Core",
+                exercises: [
+                    { name: "Conventional or Trap-Bar Deadlift", sets: "3 × 5–6 reps" },
+                    { name: "Bulgarian Split Squats", sets: "3 × 10–12/leg" },
+                    { name: "Leg Extensions", sets: "3 × 12–15 reps" },
+                    { name: "Seated Leg Curls", sets: "3 × 12–15 reps" },
+                    { name: "Seated Calf Raises", sets: "4 × 12–15 reps" },
+                    { name: "Weighted Cable Crunches", sets: "3 × 12–15 reps" }
+                ]
+            }
+        ]
+    }
+};
+
+function renderBulkPlan(surplus, weight) {
+    const plan = bulkWorkoutsData[surplus];
+    if (!plan || !trainingPlanWrapper) return;
+
+    const maintenance = Math.round(weight * 33);
+    const targetCalories = maintenance + surplus;
+    const proteinGrams = Math.round(weight * 2.0);
+    const fatGrams = Math.round((targetCalories * 0.25) / 9);
+    const carbGrams = Math.round((targetCalories - (proteinGrams * 4) - (fatGrams * 9)) / 4);
+
+    if (activeGoalText && planReadyBanner) {
+        activeGoalText.textContent = `${targetCalories} kcal/day (${proteinGrams}g Protein • ${carbGrams}g Carbs • ${fatGrams}g Fat)`;
+        planReadyBanner.classList.remove("hidden");
+    }
+
+    planTitle.textContent = plan.title;
+    planStrategyText.textContent = plan.strategy;
+
+    const metrics = [
+        { label: "Daily Calories", value: `${targetCalories} kcal (+${surplus})` },
+        { label: "Macros (P/C/F)", value: `${proteinGrams}g / ${carbGrams}g / ${fatGrams}g` },
+        { label: "Rest Periods", value: plan.rest },
+        { label: "Target Gain", value: plan.expectedGain }
+    ];
+
+    planMetrics.innerHTML = metrics
+        .map(m => `<div class="metric-pill">${m.label}: <span>${m.value}</span></div>`)
+        .join("");
+
+    dietaryTitle.textContent = plan.dietaryTitle;
+    let summaryText = `Eat ${targetCalories} kcal daily across 4–5 meals to fuel heavy training and muscle repair.`;
+    if (currentCalculatedBmi !== null) {
+        summaryText += ` (Paired with your calculated BMI of ${currentCalculatedBmi.toFixed(1)}).`;
+    }
+    dietarySummary.textContent = summaryText;
+
+    const tips = [
+        `Daily Protein Anchor (${proteinGrams}g): Split into 4 meals of ~${Math.round(proteinGrams / 4)}g each (chicken, beef, eggs, Greek yogurt, or whey).`,
+        `Carb Fuel (${carbGrams}g): Center jasmine rice, oats, potatoes, pasta, and fruit before and after workouts to drive training intensity.`,
+        `Healthy Fats (${fatGrams}g): Use olive oil, whole eggs, nuts, or peanut butter to hit your calorie goal without feeling overly bloated.`,
+        "Recovery Rule: Aim for 8 hours of sleep and keep cardio to 2 light 15-minute incline walks per week so you do not burn off your surplus."
+    ];
+
+    dietaryTipsList.innerHTML = tips
+        .map(tip => `<li><i class='bx bx-check'></i> <span>${tip}</span></li>`)
+        .join("");
+
+    workoutDaysGrid.innerHTML = plan.days
+        .map(dayObj => `
+            <div class="day-card">
+                <span class="day-badge">${dayObj.day}</span>
+                <h4>${dayObj.focus}</h4>
+                <ul class="exercise-list">
+                    ${dayObj.exercises.map(ex => `
+                        <li>
+                            <span>${ex.name}</span>
+                            <span class="exercise-sets">${ex.sets}</span>
+                        </li>
+                    `).join("")}
+                </ul>
+            </div>
+        `)
+        .join("");
+
+    trainingPlanWrapper.classList.remove("hidden");
+    trainingPlanWrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+if (bulkBtns.length > 0) {
+    bulkBtns.forEach(btn => {
         btn.addEventListener("click", () => {
-            const weightInput = document.getElementById("bulkWeight").value || document.getElementById("bmiWeight").value;
-            const weight = parseFloat(weightInput);
-            if (!weight || weight <= 0) {
-                alert("Please enter your current bodyweight in kg first.");
+            const rawWeight = (bulkWeightInput && bulkWeightInput.value) || (bmiWeightInput && bmiWeightInput.value);
+            const weight = parseFloat(rawWeight);
+
+            if (!weight || weight < 30 || weight > 250) {
+                alert("Please enter a valid bodyweight in kg (between 30 and 250) first.");
+                if (bulkWeightInput) bulkWeightInput.focus();
                 return;
             }
 
-            bulkTierBtns.forEach(b => b.classList.remove("active"));
+            if (bulkWeightInput && !bulkWeightInput.value) {
+                bulkWeightInput.value = weight;
+            }
+
+            bulkBtns.forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
 
             const surplus = parseInt(btn.getAttribute("data-surplus"), 10);
-            const maintenance = Math.round(weight * 33);
-            const targetCalories = maintenance + surplus;
-            const proteinGrams = Math.round(weight * 2.0);
-            const fatGrams = Math.round((targetCalories * 0.25) / 9);
-            const carbGrams = Math.round((targetCalories - (proteinGrams * 4) - (fatGrams * 9)) / 4);
+            renderBulkPlan(surplus, weight);
+        });
+    });
+}
 
-            document.getElementById("bulkCaloriesText").textContent = targetCalories;
-            document.getElementById("bulkProteinText").textContent = proteinGrams;
-            document.getElementById("bulkMacroBanner").classList.remove("hidden");
+// ================= Strength Training Page Logic =================
+const strengthBtns = document.querySelectorAll(".strength-btn");
+const strengthBodyweightInput = document.getElementById("strengthBodyweight");
 
-            displayCustomServicePlan({
-                title: surplus === 300 ? "4-Day Lean Hypertrophy & Mass Plan" : "4-Day Hardgainer High-Volume Mass Plan",
-                strategy: `Designed for a +${surplus} kcal daily surplus. Focuses on mechanical tension, controlled eccentric reps (3 seconds down), and progressive overload to convert extra calories into dense muscle tissue.`,
-                metrics: [
-                    { label: "Daily Calories", value: `${targetCalories} kcal` },
-                    { label: "Protein / Carbs / Fat", value: `${proteinGrams}g / ${carbGrams}g / ${fatGrams}g` },
-                    { label: "Rest Periods", value: "2–3 Mins" },
-                    { label: "Expected Gain", value: surplus === 300 ? "0.25–0.4 kg/wk" : "0.5–0.7 kg/wk" }
-                ],
-                dietary: {
-                    title: "High-Calorie Clean Bulking Protocol",
-                    summary: `Hit ${targetCalories} kcal daily across 4–5 meals so your muscles stay in a constant anabolic state.`,
-                    tips: [
-                        `Daily Protein Anchor: Aim for ${proteinGrams}g of protein (eggs, chicken thighs, lean beef, salmon, Greek yogurt, whey).`,
-                        `High-Energy Carb Fuel: Eat ${carbGrams}g of carbs daily from jasmine rice, oats, pasta, potatoes, and bananas.`,
-                        "Liquid Calories Trick: Blend oats, peanut butter, banana, milk, and whey for an easy 700-kcal post-workout shake.",
-                        "Minimize Junk Cardio: Keep cardio to 2 short 15-minute walks per week so you don't burn away your calorie surplus."
-                    ]
-                },
-                days: [
-                    {
-                        day: "Day 1 • Monday",
-                        focus: "Chest & Triceps Hypertrophy",
-                        exercises: [
-                            { name: "Incline Dumbbell Bench Press", sets: "4 × 8–10 reps" },
-                            { name: "Flat Barbell Bench Press", sets: "3 × 6–8 reps" },
-                            { name: "Cable Chest Flyes", sets: "3 × 12–15 reps" },
-                            { name: "Overhead Dumbbell Triceps Extension", sets: "3 × 10–12 reps" },
-                            { name: "Cable Rope Pushdowns", sets: "3 × 12–15 reps" }
-                        ]
-                    },
-                    {
-                        day: "Day 2 • Tuesday",
-                        focus: "Back & Biceps Thickness",
-                        exercises: [
-                            { name: "Weighted Pull-Ups or Lat Pulldowns", sets: "4 × 8–10 reps" },
-                            { name: "Chest-Supported T-Bar or Dumbbell Row", sets: "4 × 8–10 reps" },
-                            { name: "Seated Cable Row (Close Grip)", sets: "3 × 10–12 reps" },
-                            { name: "EZ-Bar Bicep Curls", sets: "3 × 8–12 reps" },
-                            { name: "Incline Dumbbell Curls", sets: "3 × 10–12 reps" }
-                        ]
-                    },
-                    {
-                        day: "Day 3 • Thursday",
-                        focus: "Quad & Hamstring Mass",
-                        exercises: [
-                            { name: "Barbell Back Squat", sets: "4 × 6–8 reps" },
-                            { name: "Leg Press (Controlled Tempo)", sets: "4 × 10–12 reps" },
-                            { name: "Romanian Deadlift", sets: "3 × 8–10 reps" },
-                            { name: "Seated Leg Curls", sets: "3 × 10–12 reps" },
-                            { name: "Standing Calf Raises", sets: "4 × 12–15 reps" }
-                        ]
-                    },
-                    {
-                        day: "Day 4 • Friday",
-                        focus: "Shoulders, Traps & Core",
-                        exercises: [
-                            { name: "Seated Dumbbell Overhead Press", sets: "4 × 8–10 reps" },
-                            { name: "Dumbbell Lateral Raises", sets: "4 × 12–15 reps" },
-                            { name: "Rear Delt Machine Flyes", sets: "3 × 12–15 reps" },
-                            { name: "Dumbbell Shrugs", sets: "3 × 10–12 reps" },
-                            { name: "Hanging Leg Raises", sets: "3 × 12–15 reps" }
-                        ]
-                    }
-                ]
-            });
+// Sync bodyweight from Step 1 BMI input automatically
+if (bmiWeightInput && strengthBodyweightInput) {
+    bmiWeightInput.addEventListener("input", () => {
+        if (!strengthBodyweightInput.value) {
+            strengthBodyweightInput.value = bmiWeightInput.value;
+        }
+    });
+}
+
+// Round weight to nearest 2.5 kg gym plate increment
+function roundToPlate(kg) {
+    return Math.max(20, Math.round(kg / 2.5) * 2.5);
+}
+
+// Evaluate bodyweight multiple tier for the chosen lift
+function getStrengthTier(lift, ratio) {
+    const thresholds = {
+        squat:    { novice: 1.0, intermediate: 1.5, advanced: 2.0 },
+        bench:    { novice: 0.75, intermediate: 1.25, advanced: 1.75 },
+        deadlift: { novice: 1.25, intermediate: 2.0, advanced: 2.5 },
+        ohp:      { novice: 0.5, intermediate: 0.9, advanced: 1.25 }
+    };
+    const t = thresholds[lift] || thresholds.squat;
+    if (ratio >= t.advanced) return "Advanced";
+    if (ratio >= t.intermediate) return "Intermediate";
+    if (ratio >= t.novice) return "Novice";
+    return "Beginner";
+}
+
+function renderStrengthPlan(style, lift, weightLifted, repsDone, bodyweight) {
+    if (!trainingPlanWrapper) return;
+
+    // 1. Epley 1RM Formula: 1RM = Weight * (1 + Reps / 30)
+    const estimated1RM = repsDone === 1
+        ? weightLifted
+        : weightLifted * (1 + repsDone / 30);
+
+    const rounded1RM = Math.round(estimated1RM * 10) / 10;
+    const bwRatio = (estimated1RM / bodyweight).toFixed(2);
+    const tier = getStrengthTier(lift, parseFloat(bwRatio));
+
+    // 2. Estimate Squat anchor & Big 4 1RMs using the 4:3:2:1 / 1.25x strength ratios
+    const squatRatioMap = { squat: 1.0, bench: 0.75, deadlift: 1.25, ohp: 0.5 };
+    const estSquat1RM = estimated1RM / squatRatioMap[lift];
+    const maxes = {
+        squat: estSquat1RM,
+        bench: estSquat1RM * 0.75,
+        deadlift: estSquat1RM * 1.25,
+        ohp: estSquat1RM * 0.5
+    };
+    // Keep the user's exact tested lift 1RM accurate
+    maxes[lift] = estimated1RM;
+
+    const liftNames = {
+        squat: "Back Squat",
+        bench: "Bench Press",
+        deadlift: "Deadlift",
+        ohp: "Overhead Press"
+    };
+
+    if (activeGoalText && planReadyBanner) {
+        activeGoalText.textContent = `${rounded1RM} kg on ${liftNames[lift]} (${bwRatio}× Bodyweight • ${tier} Level)`;
+        planReadyBanner.classList.remove("hidden");
+    }
+
+    const isPure = style === "pure";
+
+    planTitle.textContent = isPure
+        ? "4-Day Heavy Barbell Peaking & Neural Strength Plan"
+        : "4-Day Powerbuilding Upper/Lower Plan (Strength + Hypertrophy)";
+
+    planStrategyText.textContent = isPure
+        ? `Built around heavy sets at 85–92% of your estimated 1RM (${rounded1RM} kg) to maximize central nervous system (CNS) recruitment and bar speed without unnecessary junk fatigue.`
+        : `Pairs heavy primary compound sets (80–87% of your ${rounded1RM} kg 1RM) with moderate-rep hypertrophy accessories so you build bigger muscle cross-sections alongside raw strength.`;
+
+    const metrics = [
+        { label: `Est. ${liftNames[lift]} 1RM`, value: `${rounded1RM} kg` },
+        { label: "Relative Strength", value: `${bwRatio}× BW (${tier})` },
+        { label: "Primary Intensity", value: isPure ? "85–92% 1RM (2–5 Reps)" : "80–87% 1RM + Volume" },
+        { label: "Rest Periods", value: isPure ? "3–5 Mins (Main Lifts)" : "2.5–3.5 Mins" }
+    ];
+
+    planMetrics.innerHTML = metrics
+        .map(m => `<div class="metric-pill">${m.label}: <span>${m.value}</span></div>`)
+        .join("");
+
+    dietaryTitle.textContent = "CNS Recovery, Warm-Up & Nutrition Protocol";
+    let summaryText = `To support heavy barbell loads at ${bodyweight} kg bodyweight, eat at maintenance or a slight +200 kcal surplus with ${Math.round(bodyweight * 2.0)}g daily protein.`;
+    if (currentCalculatedBmi !== null) {
+        summaryText += ` (Aligned with your calculated BMI of ${currentCalculatedBmi.toFixed(1)}).`;
+    }
+    dietarySummary.textContent = summaryText;
+
+    const tips = [
+        `Mandatory Warm-Up Ramp: Before your top sets, ramp up with 40% × 8 reps, 60% × 4 reps, 75% × 2 reps, and 85% × 1 rep so joints and nervous system are primed.`,
+        `4 : 3 : 2 : 1 Symmetry Check: Balanced 1RM targets for your build are roughly ${roundToPlate(maxes.squat)} kg Squat / ${roundToPlate(maxes.bench)} kg Bench / ${roundToPlate(maxes.deadlift)} kg Deadlift / ${roundToPlate(maxes.ohp)} kg OHP.`,
+        "Leave 1–2 Reps in Reserve (RIR): Stop main barbell sets when bar speed slows noticeably—grinding to failure every session fries CNS recovery.",
+        "Creatine & Hydration: 5g daily creatine monohydrate plus 3L water directly supports ATP regeneration for heavy 1–5 rep sets."
+    ];
+
+    dietaryTipsList.innerHTML = tips
+        .map(tip => `<li><i class='bx bx-check'></i> <span>${tip}</span></li>`)
+        .join("");
+
+    // 3. Build Workout Days with Exact Auto-Calculated Kg Loads
+    const days = isPure ? [
+        {
+            day: "Day 1 • Monday",
+            focus: "Squat Strength & Quad Power",
+            exercises: [
+                { name: `Barbell Back Squat (${roundToPlate(maxes.squat * 0.87)} kg • 87%)`, sets: "4 × 3–4 reps" },
+                { name: `Paused Back Squat (${roundToPlate(maxes.squat * 0.75)} kg • 75%)`, sets: "3 × 4 reps" },
+                { name: `Romanian Deadlift (${roundToPlate(maxes.deadlift * 0.65)} kg)`, sets: "3 × 6–8 reps" },
+                { name: "Weighted Plank or Ab Wheel", sets: "3 × 45 secs" }
+            ]
+        },
+        {
+            day: "Day 2 • Tuesday",
+            focus: "Bench Press Strength & Upper Back",
+            exercises: [
+                { name: `Flat Barbell Bench Press (${roundToPlate(maxes.bench * 0.88)} kg • 88%)`, sets: "5 × 3 reps" },
+                { name: `Close-Grip Bench Press (${roundToPlate(maxes.bench * 0.76)} kg • 76%)`, sets: "3 × 5–6 reps" },
+                { name: "Pendlay Barbell Row", sets: "4 × 5–6 reps" },
+                { name: "Face Pulls & Rear Delt Flyes", sets: "3 × 15 reps" }
+            ]
+        },
+        {
+            day: "Day 3 • Thursday",
+            focus: "Deadlift Peaking & Posterior Chain",
+            exercises: [
+                { name: `Conventional / Sumo Deadlift (${roundToPlate(maxes.deadlift * 0.88)} kg • 88%)`, sets: "4 × 2–3 reps" },
+                { name: `Front Squat or Tempo Squat (${roundToPlate(maxes.squat * 0.72)} kg)`, sets: "3 × 5 reps" },
+                { name: "Barbell Hip Thrusts", sets: "3 × 6–8 reps" },
+                { name: "Farmer's Carries (Heavy Grip)", sets: "4 × 30 meters" }
+            ]
+        },
+        {
+            day: "Day 4 • Friday",
+            focus: "Overhead Press & Lockout Power",
+            exercises: [
+                { name: `Standing Overhead Press (${roundToPlate(maxes.ohp * 0.86)} kg • 86%)`, sets: "4 × 3–5 reps" },
+                { name: `Spoto / Paused Bench Press (${roundToPlate(maxes.bench * 0.78)} kg)`, sets: "3 × 5 reps" },
+                { name: "Weighted Pull-Ups", sets: "4 × 5–6 reps" },
+                { name: "Heavy Dumbbell Shrugs", sets: "3 × 8–10 reps" }
+            ]
+        }
+    ] : [
+        {
+            day: "Day 1 • Monday",
+            focus: "Upper Powerbuilding (Bench & Row Focus)",
+            exercises: [
+                { name: `Flat Barbell Bench Press (${roundToPlate(maxes.bench * 0.84)} kg • 84%)`, sets: "4 × 4–5 reps" },
+                { name: "Barbell Bent-Over Row", sets: "4 × 6–8 reps" },
+                { name: "Incline Dumbbell Press", sets: "3 × 8–10 reps" },
+                { name: "Lat Pulldowns", sets: "3 × 10–12 reps" },
+                { name: "EZ-Bar Curls superset Rope Pushdowns", sets: "3 × 10–12 reps" }
+            ]
+        },
+        {
+            day: "Day 2 • Tuesday",
+            focus: "Lower Powerbuilding (Squat Focus)",
+            exercises: [
+                { name: `Barbell Back Squat (${roundToPlate(maxes.squat * 0.84)} kg • 84%)`, sets: "4 × 4–5 reps" },
+                { name: `Romanian Deadlift (${roundToPlate(maxes.deadlift * 0.68)} kg)`, sets: "3 × 8 reps" },
+                { name: "Leg Press", sets: "3 × 10–12 reps" },
+                { name: "Seated Leg Curls", sets: "3 × 10–12 reps" },
+                { name: "Standing Calf Raises", sets: "4 × 12–15 reps" }
+            ]
+        },
+        {
+            day: "Day 3 • Thursday",
+            focus: "Upper Powerbuilding (OHP & Pull-Up Focus)",
+            exercises: [
+                { name: `Standing Overhead Press (${roundToPlate(maxes.ohp * 0.83)} kg • 83%)`, sets: "4 × 5 reps" },
+                { name: "Weighted Pull-Ups", sets: "4 × 6–8 reps" },
+                { name: `Dumbbell Bench Press (${roundToPlate(maxes.bench * 0.65)} kg total)`, sets: "3 × 8–10 reps" },
+                { name: "Dumbbell Lateral Raises", sets: "4 × 12–15 reps" },
+                { name: "Overhead Triceps Extensions", sets: "3 × 10–12 reps" }
+            ]
+        },
+        {
+            day: "Day 4 • Friday",
+            focus: "Lower Powerbuilding (Deadlift Focus)",
+            exercises: [
+                { name: `Conventional Deadlift (${roundToPlate(maxes.deadlift * 0.85)} kg • 85%)`, sets: "3 × 4 reps" },
+                { name: "Bulgarian Split Squats", sets: "3 × 8–10/leg" },
+                { name: "Leg Extensions", sets: "3 × 12–15 reps" },
+                { name: "Lying Leg Curls", sets: "3 × 10–12 reps" },
+                { name: "Hanging Leg Raises", sets: "3 × 12–15 reps" }
+            ]
+        }
+    ];
+
+    workoutDaysGrid.innerHTML = days
+        .map(dayObj => `
+            <div class="day-card">
+                <span class="day-badge">${dayObj.day}</span>
+                <h4>${dayObj.focus}</h4>
+                <ul class="exercise-list">
+                    ${dayObj.exercises.map(ex => `
+                        <li>
+                            <span>${ex.name}</span>
+                            <span class="exercise-sets">${ex.sets}</span>
+                        </li>
+                    `).join("")}
+                </ul>
+            </div>
+        `)
+        .join("");
+
+    trainingPlanWrapper.classList.remove("hidden");
+    trainingPlanWrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+if (strengthBtns.length > 0) {
+    strengthBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const lift = document.getElementById("strengthLiftSelect").value;
+            const weightLifted = parseFloat(document.getElementById("strengthWeightLifted").value);
+            const repsDone = parseInt(document.getElementById("strengthRepsDone").value, 10);
+            const rawBw = (strengthBodyweightInput && strengthBodyweightInput.value) || (bmiWeightInput && bmiWeightInput.value);
+            const bodyweight = parseFloat(rawBw);
+
+            if (!weightLifted || weightLifted < 10) {
+                alert("Please enter the weight lifted in kg (at least 10 kg).");
+                document.getElementById("strengthWeightLifted").focus();
+                return;
+            }
+            if (!repsDone || repsDone < 1 || repsDone > 10) {
+                alert("Please enter reps completed between 1 and 10 for an accurate 1RM estimate.");
+                document.getElementById("strengthRepsDone").focus();
+                return;
+            }
+            if (!bodyweight || bodyweight < 30 || bodyweight > 250) {
+                alert("Please enter your bodyweight in kg (between 30 and 250).");
+                if (strengthBodyweightInput) strengthBodyweightInput.focus();
+                return;
+            }
+
+            if (strengthBodyweightInput && !strengthBodyweightInput.value) {
+                strengthBodyweightInput.value = bodyweight;
+            }
+
+            strengthBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const style = btn.getAttribute("data-style");
+            renderStrengthPlan(style, lift, weightLifted, repsDone, bodyweight);
         });
     });
 }
