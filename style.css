@@ -971,6 +971,18 @@ body:has(.auth-card) {
 }
 
 /* ================= Service Detail & Training Plan Page ================= */
+.services-content a,
+.services-content a:visited,
+.services-content a:hover,
+.services-content a:active {
+    color: var(--text-color); /* or #ffffff */
+    text-decoration: none;
+}
+
+.services-content .row h4 {
+    color: var(--text-color); /* or #ffffff */
+}
+
 .service-detail-section {
     background: var(--bg-color);
     padding-top: 12rem;
